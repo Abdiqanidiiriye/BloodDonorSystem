@@ -1,199 +1,102 @@
-<!DOCTYPE html>
-<html>
-<head>
+{% extends "donors/base.html" %}
 
-    <title>Blood Donor Management System</title>
+{% block content %}
 
-    <style>
-
-        body {
-            font-family: Arial;
-            background: #f4f4f4;
-            padding: 25px;
-        }
-
-        h1 {
-            color: #c62828;
-            text-align: center;
-        }
-        
-        .container {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-        }
-
-        input, select {
-            padding: 10px;
-            margin: 5px;
-        }
-
-        button, .register {
-            background: #c62828;
-            color: white;
-            padding: 10px 15px;
-            border: none;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 25px;
-        }
-
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background: #c62828;
-            color: white;
-        }
-
-        .available {
-            color: green;
-            font-weight: bold;
-        }
-
-        .unavailable {
-            color: red;
-            font-weight: bold;
-        }
-
-    </style>
-
-</head>
-
-<body>
-
-<h1>Blood Donor Management System</h1>
-
-<div class="container">
-
-    <a href="{% url 'register_donor' %}" class="register">
-        + Register New Donor
-    </a>
-
-    <h3>Search Donors</h3>
-
-    <form method="GET">
-
-        <select name="blood_group">
-
-            <option value="">All Blood Groups</option>
-
-            {% for group in blood_groups %}
-
-                <option value="{{ group.0 }}">
-                    {{ group.1 }}
-                </option>
-
-            {% endfor %}
-
-        </select>
-
-        <input
-            type="text"
-            name="city"
-            placeholder="Enter city"
-        >
-
-        <button type="submit">Search</button>
-
-        <a href="{% url 'donor_list' %}">
-            Reset
-        </a>
-
-    </form>
-
-    <h3>Registered Donors</h3>
-
-    <table>
-
-        <thead>
-
-            <tr>
-                <th>Name</th>
-                <th>Blood Group</th>
-                <th>Phone</th>
-                <th>Email</th>
-                <th>City</th>
-                <th>Availability</th>
-                <th>Action</th>
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-            {% for donor in donors %}
-
-            <tr>
-
-                <td>{{ donor.name }}</td>
-
-                <td>{{ donor.blood_group }}</td>
-
-                <td>{{ donor.phone }}</td>
-
-                <td>{{ donor.email }}</td>
-
-                <td>{{ donor.city }}</td>
-
-                <td>
-
-                    {% if donor.available %}
-
-                        <span class="available">
-                            Available
-                        </span>
-
-                    {% else %}
-
-                        <span class="unavailable">
-                            Unavailable
-                        </span>
-
-                    {% endif %}
-
-                </td>
-
-                <td>
-
-                    <form method="POST"
-                        action="{% url 'toggle_availability' donor.id %}">
-
-                        {% csrf_token %}
-
-                        <button type="submit">
-                            Change Status
-                        </button>
-
-                    </form>
-
-                </td>
-
-            </tr>
-
-            {% empty %}
-
-            <tr>
-                <td colspan="7">
-                    No donors found.
-                </td>
-            </tr>
-
-            {% endfor %}
-
-        </tbody>
-
-    </table>
-
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Blood Donors</h1>
+    <a class="btn btn-blood" href="{% url 'register_donor' %}">+ Register New Donor</a>
 </div>
 
-</body>
-</html>
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm p-3">
+            <small class="text-muted">Total donors</small>
+            <h4 class="mb-0">{{ total_count }}</h4>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm p-3">
+            <small class="text-muted">Currently available</small>
+            <h4 class="mb-0 text-success">{{ available_count }}</h4>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm p-4 mb-4">
+    <h2 class="h5">Search Donors</h2>
+    <form method="GET" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label" for="id_name">Name</label>
+            <input id="id_name" type="text" name="name" class="form-control"
+                   placeholder="Search by name" value="{{ search_name }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="id_city">City</label>
+            <input id="id_city" type="text" name="city" class="form-control"
+                   placeholder="Search by city" value="{{ search_city }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="id_blood_group">Blood group</label>
+            <select id="id_blood_group" name="blood_group" class="form-select">
+                <option value="">All blood groups</option>
+                {% for code, label in blood_groups %}
+                    <option value="{{ code }}" {% if code == selected_blood_group %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-blood flex-fill">Search</button>
+            <a class="btn btn-outline-secondary flex-fill" href="{% url 'donor_list' %}">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="card shadow-sm p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Blood Group</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>City</th>
+                    <th>Availability</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for donor in donors %}
+                <tr>
+                    <td class="fw-semibold">{{ donor.name }}</td>
+                    <td><span class="badge bg-danger">{{ donor.blood_group }}</span></td>
+                    <td>{{ donor.phone }}</td>
+                    <td>{{ donor.email|default:"—" }}</td>
+                    <td>{{ donor.city }}</td>
+                    <td>
+                        {% if donor.available %}
+                            <span class="badge bg-success">Available</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Unavailable</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <form method="POST" action="{% url 'toggle_availability' donor.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Toggle Status</button>
+                        </form>
+                        <a class="btn btn-sm btn-outline-warning" href="{% url 'update_donor' donor.id %}">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'delete_donor' donor.id %}">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No donors found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
