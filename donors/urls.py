@@ -7,6 +7,8 @@ urlpatterns = [
 
     path('register/', views.register_donor, name='register_donor'),
 
+    path('edit/<int:donor_id>/', views.update_donor, name='update_donor'),
+
     path(
         'availability/<int:donor_id>/',
         views.toggle_availability,
@@ -14,5 +16,3 @@ urlpatterns = [
     ),
 
 ]
-
-
