@@ -9,6 +9,8 @@ urlpatterns = [
 
     path('edit/<int:donor_id>/', views.update_donor, name='update_donor'),
 
+    path('delete/<int:donor_id>/', views.delete_donor, name='delete_donor'),
+
     path(
         'availability/<int:donor_id>/',
         views.toggle_availability,
