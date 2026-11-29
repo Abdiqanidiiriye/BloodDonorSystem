@@ -129,7 +129,7 @@ python manage.py test donors
 | No. | Name                        | Role / Contribution                     |
 |---|-------------------------------|-----------------------------------------|
 | 1 | Abdiqani Maxamed Diiriye      | Project configuration and shared layout |
-| 2 | Yaxye Khadar Maxamuud         | Database model and admin                |
+| 2 | Yaxye Khadar Maxamed          | Database model and admin                |
 | 3 | Sharmake Clxakiin Maxamed     | Donor registration and validation       |
 | 4 | Safa Xasan Axmed              | Donor directory interface               |
 | 5 | Mulki Mustafe Nuur            | Donor update functionality              |
