@@ -38,7 +38,7 @@ class DonorForm(forms.ModelForm):
             }),
             'phone': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'e.g. +252 61 234 5678'
+                'placeholder': 'e.g. +252 63 4683980'
             }),
             'email': forms.EmailInput(attrs={
                 'class': 'form-control',
