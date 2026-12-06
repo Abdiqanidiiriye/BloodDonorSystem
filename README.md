@@ -122,7 +122,6 @@ BloodDonorSystem/
 python manage.py test donors
 ```
 
-## Team
 
 ## Team
 
